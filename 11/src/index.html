@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#6366F1">
+    <meta name="description" content="Рык - инновационные решения для планшетов и мобильных устройств">
+    <title>Рык - Главная</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="header">
+        <nav class="nav container">
+            <div class="nav__logo">Рык</div>
+            <ul class="nav__menu">
+                <li><a href="index.html" class="nav__menu-link active">Главная</a></li>
+                <li><a href="about.html" class="nav__menu-link">О нас</a></li>
+                <li><a href="#features" class="nav__menu-link">Возможности</a></li>
+                <li><a href="#slider" class="nav__menu-link">Продукты</a></li>
+                <li><a href="#contact" class="nav__menu-link">Контакты</a></li>
+            </ul>
+            <button class="nav__tablet-toggle" aria-label="Открыть меню">☰</button>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero__content container fade-in-up">
+                <h1 class="hero__title">Идеально для вашего планшета</h1>
+                <p class="hero__subtitle">Рык создан с учетом всех особенностей планшетных устройств - от оптимизированного интерфейса до жестов управления</p>
+                <div class="hero__buttons">
+                    <button class="hero__button">Скачать для iPad</button>
+                    <button class="hero__button hero__button--secondary">Версия для Android</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Слайдер -->
+        <section id="slider" class="slider">
+            <div class="container">
+                <div class="slider__header">
+                    <h2 class="slider__title">Наши продукты</h2>
+                    <p class="slider__subtitle">Откройте для себя полную линейку решений Рык</p>
+                </div>
+                
+                <div class="slider__container">
+                    <div class="slider__loading"></div>
+                    <div class="slider__track">
+                        <!-- Слайд 1 -->
+                        <div class="slider__slide active">
+                            <div class="slider__slide-content">
+                                <div class="slider__slide-image">💻</div>
+                                <div class="slider__slide-text">
+                                    <h3 class="slider__slide-title">Рык Desktop</h3>
+                                    <p class="slider__slide-description">
+                                        Мощная десктопная версия с расширенными функциями для профессионального 
+                                        использования. Интеграция с популярными сервисами и API.
+                                    </p>
+                                    <div class="slider__slide-features">
+                                        <span class="slider__slide-feature">Расширенные функции</span>
+                                        <span class="slider__slide-feature">API интеграция</span>
+                                        <span class="slider__slide-feature">Мультиплатформенность</span>
+                                    </div>
+                                    <button class="slider__button">Скачать демо</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Слайд 2 -->
+                        <div class="slider__slide">
+                            <div class="slider__slide-content">
+                                <div class="slider__slide-image">📱</div>
+                                <div class="slider__slide-text">
+                                    <h3 class="slider__slide-title">Рык Mobile</h3>
+                                    <p class="slider__slide-description">
+                                        Полнофункциональное мобильное приложение с облачной синхронизацией, 
+                                        оффлайн-режимом и поддержкой всех современных технологий.
+                                    </p>
+                                    <div class="slider__slide-features">
+                                        <span class="slider__slide-feature">Облачная синхронизация</span>
+                                        <span class="slider__slide-feature">Оффлайн-режим</span>
+                                        <span class="slider__slide-feature">Биометрическая аутентификация</span>
+                                    </div>
+                                    <button class="slider__button">Узнать больше</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Навигация -->
+                <div class="slider__nav">
+                    <button class="slider__nav-button" id="sliderPrev" aria-label="Предыдущий слайд">←</button>
+                    
+                    <div class="slider__dots" id="sliderDots">
+                        <!-- Точки будут добавлены через JavaScript -->
+                    </div>
+                    
+                    <button class="slider__nav-button" id="sliderNext" aria-label="Следующий слайд">→</button>
+                </div>
+                
+                <!-- Прогресс бар -->
+                <div class="slider__progress">
+                    <div class="slider__progress-bar" id="sliderProgress"></div>
+                </div>
+                
+                <!-- Автоплей -->
+                <div class="slider__autoplay">
+                    <span>Автоплей:</span>
+                    <div class="slider__autoplay-toggle active" id="autoplayToggle"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Остальные секции остаются без изменений -->
+    </main>
+
+    <script>
+        // JavaScript для слайдера
+        document.addEventListener('DOMContentLoaded', function() {
+            class Slider {
+                constructor(container) {
+                    this.container = container;
+                    this.track = container.querySelector('.slider__track');
+                    this.slides = Array.from(container.querySelectorAll('.slider__slide'));
+                    this.prevBtn = container.querySelector('#sliderPrev');
+                    this.nextBtn = container.querySelector('#sliderNext');
+                    this.dotsContainer = container.querySelector('#sliderDots');
+                    this.progressBar = container.querySelector('#sliderProgress');
+                    this.autoplayToggle = container.querySelector('#autoplayToggle');
+                    
+                    this.currentSlide = 0;
+                    this.slideCount = this.slides.length;
+                    this.isAnimating = false;
+                    this.autoplayInterval = null;
+                    this.autoplayDelay = 5000;
+                    this.isAutoplay = true;
+                    
+                    this.init();
+                }
+                
+                init() {
+                    this.createDots();
+                    this.prevBtn.addEventListener('click', () => this.prev());
+                    this.nextBtn.addEventListener('click', () => this.next());
+                    this.autoplayToggle.addEventListener('click', () => this.toggleAutoplay());
+                    this.addSwipeSupport();
+                    this.startAutoplay();
+                    this.updateSlider();
+                }
+                
+                createDots() {
+                    for (let i = 0; i < this.slideCount; i++) {
+                        const dot = document.createElement('button');
+                        dot.className = `slider__dot ${i === 0 ? 'active' : ''}`;
+                        dot.setAttribute('aria-label', `Перейти к слайду ${i + 1}`);
+                        dot.addEventListener('click', () => this.goToSlide(i));
+                        this.dotsContainer.appendChild(dot);
+                    }
+                }
+                
+                updateSlider() {
+                    this.track.style.transform = `translateX(-${this.currentSlide * 100}%)`;
+                    
+                    this.slides.forEach((slide, index) => {
+                        slide.classList.toggle('active', index === this.currentSlide);
+                    });
+                    
+                    const dots = this.dotsContainer.querySelectorAll('.slider__dot');
+                    dots.forEach((dot, index) => {
+                        dot.classList.toggle('active', index === this.currentSlide);
+                    });
+                    
+                    this.updateProgressBar();
+                    this.prevBtn.disabled = this.currentSlide === 0;
+                    this.nextBtn.disabled = this.currentSlide === this.slideCount - 1;
+                }
+                
+                updateProgressBar() {
+                    const progress = ((this.currentSlide + 1) / this.slideCount) * 100;
+                    this.progressBar.style.width = `${progress}%`;
+                }
+                
+                next() {
+                    if (this.isAnimating) return;
+                    this.isAnimating = true;
+                    this.currentSlide = (this.currentSlide + 1) % this.slideCount;
+                    this.updateSlider();
+                    this.resetAutoplay();
+                    setTimeout(() => { this.isAnimating = false; }, 500);
+                }
+                
+                prev() {
+                    if (this.isAnimating) return;
+                    this.isAnimating = true;
+                    this.currentSlide = this.currentSlide === 0 ? this.slideCount - 1 : this.currentSlide - 1;
+                    this.updateSlider();
+                    this.resetAutoplay();
+                    setTimeout(() => { this.isAnimating = false; }, 500);
+                }
+                
+                goToSlide(index) {
+                    if (this.isAnimating || index === this.currentSlide) return;
+                    this.isAnimating = true;
+                    this.currentSlide = index;
+                    this.updateSlider();
+                    this.resetAutoplay();
+                    setTimeout(() => { this.isAnimating = false; }, 500);
+                }
+                
+                startAutoplay() {
+                    if (this.autoplayInterval) clearInterval(this.autoplayInterval);
+                    if (this.isAutoplay) {
+                        this.autoplayInterval = setInterval(() => { this.next(); }, this.autoplayDelay);
+                    }
+                }
+                
+                stopAutoplay() {
+                    if (this.autoplayInterval) {
+                        clearInterval(this.autoplayInterval);
+                        this.autoplayInterval = null;
+                    }
+                }
+                
+                resetAutoplay() {
+                    if (this.isAutoplay) {
+                        this.stopAutoplay();
+                        this.startAutoplay();
+                    }
+                }
+                
+                toggleAutoplay() {
+                    this.isAutoplay = !this.isAutoplay;
+                    this.autoplayToggle.classList.toggle('active', this.isAutoplay);
+                    if (this.isAutoplay) {
+                        this.startAutoplay();
+                    } else {
+                        this.stopAutoplay();
+                    }
+                }
+                
+                addSwipeSupport() {
+                    let startX = 0;
+                    let currentX = 0;
+                    let isSwiping = false;
+                    
+                    this.track.addEventListener('touchstart', (e) => {
+                        startX = e.touches[0].clientX;
+                        isSwiping = true;
+                    });
+                    
+                    this.track.addEventListener('touchmove', (e) => {
+                        if (!isSwiping) return;
+                        currentX = e.touches[0].clientX;
+                    });
+                    
+                    this.track.addEventListener('touchend', () => {
+                        if (!isSwiping) return;
+                        const diff = startX - currentX;
+                        const swipeThreshold = 50;
+                        if (Math.abs(diff) > swipeThreshold) {
+                            if (diff > 0) {
+                                this.next();
+                            } else {
+                                this.prev();
+                            }
+                        }
+                        isSwiping = false;
+                    });
+                }
+            }
+            
+            // Инициализация слайдера
+            const sliderContainer = document.querySelector('.slider');
+            if (sliderContainer) {
+                new Slider(sliderContainer);
+            }
+
+            // Мобильное меню
+            const tabletToggle = document.querySelector('.nav__tablet-toggle');
+            const navMenu = document.querySelector('.nav__menu');
+            
+            if (tabletToggle) {
+                tabletToggle.addEventListener('click', function() {
+                    navMenu.classList.toggle('active');
+                });
+            }
+
+            const navLinks = document.querySelectorAll('.nav__menu-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    if (window.innerWidth <= 767) {
+                        navMenu.classList.remove('active');
+                    }
+                });
+            });
+
+            function handleResize() {
+                if (window.innerWidth > 767) {
+                    navMenu.classList.remove('active');
+                    navMenu.style.display = 'flex';
+                } else {
+                    navMenu.style.display = 'none';
+                }
+            }
+
+            window.addEventListener('resize', handleResize);
+            handleResize();
+        });
+    </script>
+</body>
+</html>
